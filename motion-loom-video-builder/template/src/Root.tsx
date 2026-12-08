@@ -1,0 +1,10 @@
+import React from 'react';
+import {AbsoluteFill,Audio,Composition,Sequence,staticFile,useCurrentFrame} from 'remotion';
+import {Camera,Character,Weather,Lighting,Grain,Route,Caption} from './kit';
+import story from './story.json';
+type Scene=typeof story.scenes[number];
+type CaptionData={from:number;to:number;text:string;focus:string};
+type Speech={from:number;to:number};
+function Shot({s}:{s:Scene}){const f=useCurrentFrame();const speaking=(story.speech as Speech[]).some(w=>f+s.from>=w.from&&f+s.from<w.to);return <AbsoluteFill><svg viewBox="0 0 540 960" width="100%" height="100%"><rect width="540" height="960" fill="#171e29"/><Camera zoom={s.zoom} depth={.3}><path d="M-100 630L100 300 220 470 390 230 640 650V1050H-100Z" fill="#35414a"/></Camera><Camera zoom={s.zoom} depth={.7}>{s.kind==='map'?<><path d="M50 260L240 200 460 330 420 700 120 740Z" fill="#4e5d52"/><Route points={[[110,650],[180,490],[320,440],[420,300]]}/></>:<><path d={s.beat==='payoff'?'M-80 730L90 360 220 610 220 780H-80ZM320 780V610L430 310 620 740V1000H320Z':'M-80 760L100 370 260 220 420 360 620 760V1000H-80Z'} fill="#625448"/><path d="M-80 780Q270 690 620 780V1100H-80Z" fill="#302b28"/><Character x={s.beat==='payoff'?270:180} y={690} action={s.beat==='hook'?'strike':s.beat==='payoff'?'walk':'idle'} speaking={speaking}/></>}</Camera><Weather kind={s.weather}/><Lighting/><Grain/></svg>{s.cue&&<Audio src={staticFile('sfx/'+s.cue)} volume={.2}/>}</AbsoluteFill>}
+function Video(){return <AbsoluteFill style={{backgroundColor:'#171e29'}}>{story.scenes.map(s=><Sequence key={s.from} from={s.from} durationInFrames={s.to-s.from}><Shot s={s}/>{story.captions.length===0&&<Caption text={s.caption} focus={s.focus}/>}</Sequence>)}{(story.captions as CaptionData[]).map(c=><Sequence key={c.from} from={c.from} durationInFrames={c.to-c.from}><Caption text={c.text} focus={c.focus}/></Sequence>)}{story.voice&&<Audio src={staticFile(story.voice)}/>}</AbsoluteFill>}
+export function Root(){return <Composition id="MotionLoomVideo" component={Video} width={1080} height={1920} fps={story.fps} durationInFrames={story.duration}/>}
